@@ -1,0 +1,48 @@
+{% extends 'catalog/base.html' %}
+{% block content %}
+<div class="max-w-xl mx-auto bg-white rounded-2xl border border-sky-100 p-8 shadow-xs mt-6">
+    <div class="mb-6">
+        <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2"><span>📚</span> Catalog New Book</h2>
+        <p class="text-xs text-slate-400 uppercase tracking-wider mt-1">Add a new title to the library collection</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-5">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <p class="text-xs text-rose-500 font-semibold mt-0.5">{{ field.errors.as_text }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="pt-4 flex items-center justify-between border-t border-slate-100">
+            <a href="{% url 'catalog:dashboard' %}" class="text-sm font-semibold text-slate-400 hover:text-slate-600 transition">Cancel</a>
+            <button type="submit" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-6 py-3 rounded-xl text-sm transition shadow-xs cursor-pointer">
+                Save Book
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    input, select, textarea {
+        width: 100%;
+        border: 1px solid #e2e8f0;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        background-color: #f8fafc;
+        transition: all 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #38bdf8;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+</style>
+{% endblock %}

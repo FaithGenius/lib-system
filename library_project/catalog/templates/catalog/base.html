@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LibKeep - Read & Discover</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .accessibility-panel {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            z-index: 60;
+            max-width: min(20rem, calc(100vw - 2rem));
+        }
+        body.accessibility-large-text {
+            font-size: 1.125rem;
+        }
+        body.accessibility-high-contrast {
+            background: #000 !important;
+            color: #fff !important;
+            filter: contrast(1.2);
+        }
+        body.accessibility-high-contrast a,
+        body.accessibility-high-contrast button,
+        body.accessibility-high-contrast input,
+        body.accessibility-high-contrast select,
+        body.accessibility-high-contrast textarea {
+            color: #fff !important;
+            border-color: #fff !important;
+        }
+        body.accessibility-reader-mode {
+            background: #f8f4e8 !important;
+            color: #14213d !important;
+        }
+        body.accessibility-reader-mode .bg-white {
+            background: #fff8eb !important;
+        }
+        body.accessibility-magnifier {
+            zoom: 1.15;
+        }
+        .accessibility-panel-menu {
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-sky-50/40 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    {% with url_name=request.resolver_match.url_name %}
+    <nav class="bg-white border-b border-sky-100 shadow-xs sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:h-16">
+
+                <div class="flex items-center justify-between gap-3">
+                    <a href="{% url 'catalog:user_home' %}" class="text-lg sm:text-xl font-extrabold tracking-tight text-sky-600 flex items-center gap-2">
+                        <span>📖</span> LibKeep
+                    </a>
+
+                    <div class="flex items-center gap-2 sm:hidden">
+                        {% if user.is_staff %}
+                            <a href="{% url 'catalog:dashboard' %}" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition shadow-xs">
+                                🛡️
+                            </a>
+                        {% endif %}
+                        {% if user.is_authenticated %}
+                            <form action="{% url 'logout' %}" method="post" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-sm font-semibold text-slate-500 hover:text-sky-600 transition cursor-pointer">
+                                    Out
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg text-sm font-semibold shadow-xs transition">
+                                In
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{% url 'catalog:user_home' %}" class="px-3 py-2 rounded-xl text-sm font-semibold transition {% if url_name == 'user_home' %}bg-sky-50 text-sky-700{% else %}text-slate-500 hover:bg-sky-50 hover:text-slate-900{% endif %}">Home</a>
+                    <a href="{% url 'catalog:book_list' %}" class="px-3 py-2 rounded-xl text-sm font-semibold transition {% if url_name == 'book_list' %}bg-sky-50 text-sky-700{% else %}text-slate-500 hover:bg-sky-50 hover:text-slate-900{% endif %}">Browse Books</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'catalog:member_profile' %}" class="px-3 py-2 rounded-xl text-sm font-semibold transition {% if url_name == 'member_profile' %}bg-sky-50 text-sky-700{% else %}text-slate-500 hover:bg-sky-50 hover:text-slate-900{% endif %}">My Shelf</a>
+                    {% endif %}
+
+                    <div class="hidden sm:flex items-center gap-2 ml-1">
+                        {% if user.is_staff %}
+                            <a href="{% url 'catalog:dashboard' %}" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-xs">
+                                🛡️ Staff Desk
+                            </a>
+                        {% endif %}
+
+                        {% if user.is_authenticated %}
+                            <span class="text-xs text-slate-400">Hi, {{ user.username }}</span>
+                            <form action="{% url 'logout' %}" method="post" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-sm font-semibold text-slate-500 hover:text-sky-600 transition cursor-pointer">
+                                    Sign Out
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-xs transition">
+                                Sign In
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+    {% endwith %}
+
+    <main class="max-w-7xl mx-auto w-full flex-1 px-3 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t border-sky-100 px-3 py-6 text-center text-xs text-slate-400">
+        &copy; 2026 LibKeep Community Hub &bull; Powered by Django & Tailwind
+    </footer>
+
+    <div id="accessibility-panel" class="accessibility-panel">
+        <button type="button" onclick="toggleAccessibilityPanel()" class="inline-flex items-center justify-center gap-2 rounded-full bg-slate-900/95 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 ring-1 ring-white/20 transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400" aria-expanded="false" aria-controls="accessibility-panel-menu">
+            🧏‍♀️ Accessibility
+        </button>
+        <div id="accessibility-panel-menu" class="accessibility-panel-menu hidden rounded-3xl border border-slate-200/70 bg-white/95 p-4 shadow-2xl shadow-slate-900/10" role="region" aria-label="Accessibility options">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-slate-900">Accessibility tools</h2>
+                <button type="button" onclick="toggleAccessibilityPanel()" class="text-slate-500 hover:text-slate-900">✕</button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <button type="button" onclick="toggleAccessibilityMode('large-text')" class="w-full rounded-2xl bg-sky-600 text-white px-3 py-2 text-left font-semibold transition hover:bg-sky-500">Large text</button>
+                <button type="button" onclick="toggleAccessibilityMode('high-contrast')" class="w-full rounded-2xl bg-slate-900 text-white px-3 py-2 text-left font-semibold transition hover:bg-slate-800">High contrast</button>
+                <button type="button" onclick="toggleAccessibilityMode('magnifier')" class="w-full rounded-2xl bg-slate-700 text-white px-3 py-2 text-left font-semibold transition hover:bg-slate-600">Screen magnifier</button>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="adjustZoom(0.1)" class="rounded-2xl bg-slate-700 text-white px-3 py-2 text-sm font-semibold transition hover:bg-slate-600">Zoom +</button>
+                    <button type="button" onclick="adjustZoom(-0.1)" class="rounded-2xl bg-slate-700 text-white px-3 py-2 text-sm font-semibold transition hover:bg-slate-600">Zoom -</button>
+                    <button type="button" onclick="resetZoom()" class="rounded-2xl bg-slate-100 text-slate-900 px-3 py-2 text-sm font-semibold transition hover:bg-slate-200">Reset</button>
+                </div>
+                <p id="zoom-level" class="text-[11px] text-slate-500">Zoom: 100%</p>
+                <button type="button" onclick="readPageAloud()" class="w-full rounded-2xl bg-sky-100 text-slate-900 px-3 py-2 text-left font-semibold transition hover:bg-sky-200">Read page aloud</button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="enableReaderMode()" class="rounded-2xl bg-amber-500 text-slate-900 px-3 py-2 text-sm font-semibold transition hover:bg-amber-400">Reader mode ON</button>
+                    <button type="button" onclick="disableReaderMode()" class="rounded-2xl bg-slate-200 text-slate-900 px-3 py-2 text-sm font-semibold transition hover:bg-slate-300">Reader mode OFF</button>
+                </div>
+                <button type="button" onclick="speakCurrentPage()" class="w-full rounded-2xl bg-slate-100 text-slate-900 px-3 py-2 text-left font-semibold transition hover:bg-slate-200">Voice guidance</button>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                    Tip: select text and press the button again to read details aloud.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const activeAccessibilityModes = new Set();
+        let accessibilityZoom = 1.0;
+
+        function toggleAccessibilityPanel() {
+            const panel = document.getElementById('accessibility-panel-menu');
+            panel.classList.toggle('hidden');
+        }
+
+        function toggleAccessibilityMode(mode) {
+            const body = document.body;
+            const classMap = {
+                'large-text': 'accessibility-large-text',
+                'high-contrast': 'accessibility-high-contrast',
+                'reader-mode': 'accessibility-reader-mode',
+                'magnifier': 'accessibility-magnifier'
+            };
+            const className = classMap[mode];
+            if (!className) return;
+            if (body.classList.contains(className)) {
+                body.classList.remove(className);
+                activeAccessibilityModes.delete(mode);
+                if (mode === 'magnifier') {
+                    resetZoom();
+                }
+            } else {
+                body.classList.add(className);
+                activeAccessibilityModes.add(mode);
+                if (mode === 'magnifier') {
+                    setZoom(accessibilityZoom > 1 ? accessibilityZoom : 1.15);
+                }
+            }
+            announceModeChange(mode, body.classList.contains(className));
+        }
+
+        function enableReaderMode() {
+            const body = document.body;
+            if (!body.classList.contains('accessibility-reader-mode')) {
+                toggleAccessibilityMode('reader-mode');
+            }
+        }
+
+        function disableReaderMode() {
+            const body = document.body;
+            if (body.classList.contains('accessibility-reader-mode')) {
+                toggleAccessibilityMode('reader-mode');
+            }
+        }
+
+        function announceModeChange(mode, enabled) {
+            const names = {
+                'large-text': 'Large text',
+                'high-contrast': 'High contrast',
+                'reader-mode': 'Reader mode',
+                'magnifier': 'Screen magnifier'
+            };
+            const message = `${names[mode]} ${enabled ? 'enabled' : 'disabled'}.`;
+            if (window.speechSynthesis) speakText(message);
+        }
+
+        function setZoom(level) {
+            accessibilityZoom = Math.max(1.0, Math.min(2.5, Math.round(level * 10) / 10));
+            document.body.style.zoom = accessibilityZoom;
+            updateZoomDisplay();
+        }
+
+        function adjustZoom(delta) {
+            if (!activeAccessibilityModes.has('magnifier')) {
+                toggleAccessibilityMode('magnifier');
+            }
+            setZoom(accessibilityZoom + delta);
+        }
+
+        function resetZoom() {
+            accessibilityZoom = 1.0;
+            document.body.style.zoom = '1';
+            updateZoomDisplay();
+        }
+
+        function updateZoomDisplay() {
+            const label = document.getElementById('zoom-level');
+            if (label) {
+                label.innerText = `Zoom: ${Math.round(accessibilityZoom * 100)}%`;
+            }
+        }
+
+        function readPageAloud() {
+            const selection = window.getSelection().toString().trim();
+            if (selection) {
+                speakText(selection);
+                return;
+            }
+            const content = [...document.querySelectorAll('h1, h2, h3, h4, p, li')]
+                .map(el => el.innerText.trim())
+                .filter(Boolean)
+                .slice(0, 40)
+                .join('. ');
+            speakText(content || 'No readable content found on this page.');
+        }
+
+        function speakCurrentPage() {
+            const pageTitle = document.title || 'Library system page';
+            const activeModes = [...activeAccessibilityModes].map(mode => mode.replace('-', ' ')).join(', ');
+            const message = `You are on ${pageTitle}. ${activeModes ? 'Active accessibility tools: ' + activeModes + '.' : 'No accessibility modes are active.'}`;
+            speakText(message);
+        }
+
+        function speakText(text) {
+            if (!window.speechSynthesis) {
+                alert('Text-to-speech is not supported by this browser.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>

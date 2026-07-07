@@ -1,0 +1,44 @@
+{% extends 'catalog/base.html' %}
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+        <h1 class="text-2xl font-bold text-slate-900">Registered Members Directory</h1>
+        <p class="text-sm text-slate-500">Monitor circulation rights, audit accounts, and view user metrics.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for member in members %}
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between hover:border-slate-300 transition">
+            <div class="space-y-3">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-lg leading-tight">{{ member.name }}</h3>
+                        <p class="text-xs font-mono text-slate-400 mt-1">ID: {{ member.membership_number }}</p>
+                    </div>
+                    <span class="h-8 w-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-sm font-bold">
+                        👤
+                    </span>
+                </div>
+                <div class="text-sm text-slate-600 space-y-1">
+                    <p class="flex items-center gap-1.5"><span class="text-slate-400">📧</span> {{ member.email }}</p>
+                    <p class="text-xs text-slate-400">Joined: {{ member.date_joined|date:"M d, Y" }}</p>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full {% if member.borrows.all|length > 0 %}bg-amber-50 text-amber-700 border border-amber-200/60{% else %}bg-slate-50 text-slate-500{% endif %}">
+                    🎒 {{ member.borrows.all|length }} Books Out
+                </span>
+                <a href="{% url 'catalog:member_detail' member.pk %}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-0.5">
+                    View Audit Profile &rarr;
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full bg-white rounded-2xl p-12 border border-dashed border-slate-300 text-center text-slate-400">
+            No library patrons are currently registered in the database.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

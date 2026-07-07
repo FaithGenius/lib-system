@@ -1,0 +1,84 @@
+{% extends 'catalog/base.html' %}
+{% block content %}
+<div class="space-y-16">
+
+    <div class="bg-gradient-to-r from-sky-500 to-sky-400 rounded-3xl p-8 sm:p-12 text-white shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-3 max-w-md">
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Your Personal Reading Room</h1>
+            <p class="text-sky-50 text-sm leading-relaxed">Explore community updates, borrow books dynamically, and see what fellow library patrons are picking up this week.</p>
+        </div>
+        <a href="{% url 'catalog:book_list' %}" class="bg-white text-sky-600 font-bold px-6 py-3 rounded-xl hover:bg-sky-50 transition text-sm shrink-0 shadow-xs">
+            ✨ Find Books Instantly
+        </a>
+    </div>
+
+    <div class="space-y-6">
+        <div class="flex items-baseline justify-between border-b border-sky-100 pb-3">
+            <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2"><span>🔥</span> Trending Now</h2>
+            <p class="text-xs font-semibold text-sky-600 uppercase tracking-wider">Most read by members</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for book in trending_books %}
+            <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs flex flex-col justify-between hover:border-sky-300 transition group">
+                <div class="space-y-2">
+                    <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-md">{{ book.genre }}</span>
+                    <h3 class="font-bold text-slate-900 group-hover:text-sky-600 transition text-base leading-snug pt-1">{{ book.title }}</h3>
+                    <p class="text-xs text-slate-500">by {{ book.author }}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-50 flex justify-between items-center text-xs">
+                    <span class="text-slate-400 font-medium">📦 Status:</span>
+                    {% if book.available_copies > 0 %}
+                        <span class="text-emerald-600 font-bold">Available</span>
+                    {% else %}
+                        <span class="text-slate-400 font-medium">Checked Out</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <div class="flex items-baseline justify-between border-b border-sky-100 pb-3">
+            <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2"><span>✨</span> Fresh Additions</h2>
+            <p class="text-xs font-semibold text-sky-600 uppercase tracking-wider">Just arrived at catalog desk</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for book in new_releases %}
+            <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs flex flex-col justify-between hover:border-sky-300 transition group">
+                <div class="space-y-2">
+                    <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-0.5 rounded-md">{{ book.genre }}</span>
+                    <h3 class="font-bold text-slate-900 group-hover:text-sky-600 transition text-base leading-snug pt-1">{{ book.title }}</h3>
+                    <p class="text-xs text-slate-500">by {{ book.author }}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-50 flex justify-between items-center text-xs">
+                    <a href="{% url 'catalog:book_list' %}?q={{ book.title|urlencode }}" class="text-sky-600 font-bold group-hover:underline">View Copy Detail &rarr;</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <div class="flex items-baseline justify-between border-b border-sky-100 pb-3">
+            <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2"><span>🎯</span> Curated Choices</h2>
+            <p class="text-xs font-semibold text-sky-600 uppercase tracking-wider">Shuffle and discover</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for book in discover_books %}
+            <div class="bg-white rounded-2xl border border-sky-100 p-5 shadow-xs flex flex-col justify-between hover:border-sky-300 transition group">
+                <div class="space-y-2">
+                    <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-md">{{ book.genre }}</span>
+                    <h3 class="font-bold text-slate-900 group-hover:text-sky-600 transition text-base leading-snug pt-1">{{ book.title }}</h3>
+                    <p class="text-xs text-slate-500">by {{ book.author }}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-50 text-xs text-slate-400">
+                    ISBN: <span class="font-mono">{{ book.isbn }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

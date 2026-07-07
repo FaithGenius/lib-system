@@ -1,0 +1,67 @@
+{% extends 'catalog/base.html' %}
+{% block content %}
+<div class="space-y-8">
+    <div class="bg-white rounded-2xl border border-sky-100 p-6 shadow-xs">
+        <h1 class="text-2xl font-black text-slate-900">Database Overview</h1>
+        <p class="text-sm text-slate-500 mt-1">Search and view the current records stored in the SQLite database for books, members, and borrow activity.</p>
+    </div>
+
+    <form method="get" class="flex w-full max-w-xl rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search books, members, or borrow records..." class="w-full bg-transparent px-2 py-2 text-sm outline-none">
+        <button type="submit" class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white">Search</button>
+    </form>
+
+    <div class="grid gap-8 lg:grid-cols-3">
+        <div class="bg-white rounded-2xl border border-sky-100 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 bg-sky-50 border-b border-sky-100">
+                <h2 class="font-bold text-slate-800">Books</h2>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+                {% for book in books %}
+                <div class="p-4">
+                    <p class="font-semibold text-slate-900">{{ book.title }}</p>
+                    <p class="text-sm text-slate-500">by {{ book.author }}</p>
+                    <p class="text-xs text-slate-400 mt-1">Available: {{ book.available_copies }} / {{ book.total_copies }}</p>
+                </div>
+                {% empty %}
+                <div class="p-4 text-sm text-slate-500">No books stored yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-sky-100 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 bg-emerald-50 border-b border-emerald-100">
+                <h2 class="font-bold text-slate-800">Members</h2>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+                {% for member in members %}
+                <div class="p-4">
+                    <p class="font-semibold text-slate-900">{{ member.name }}</p>
+                    <p class="text-sm text-slate-500">{{ member.email }}</p>
+                    <p class="text-xs text-slate-400 mt-1">Membership: {{ member.membership_number }}</p>
+                </div>
+                {% empty %}
+                <div class="p-4 text-sm text-slate-500">No members stored yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-sky-100 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 bg-amber-50 border-b border-amber-100">
+                <h2 class="font-bold text-slate-800">Borrow Records</h2>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+                {% for record in borrow_records %}
+                <div class="p-4">
+                    <p class="font-semibold text-slate-900">{{ record.book.title }}</p>
+                    <p class="text-sm text-slate-500">Borrowed by {{ record.member.name }}</p>
+                    <p class="text-xs text-slate-400 mt-1">Due: {{ record.due_date }} | Returned: {{ record.return_date|default:'Pending' }}{% if record.late_fee > 0 %} | Fee: Ksh {{ record.late_fee }}{% endif %}</p>
+                </div>
+                {% empty %}
+                <div class="p-4 text-sm text-slate-500">No borrow records yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

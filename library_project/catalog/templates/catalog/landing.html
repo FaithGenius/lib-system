@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to LibKeep</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .accessibility-panel {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            z-index: 60;
+            max-width: min(20rem, calc(100vw - 2rem));
+        }
+        body.accessibility-large-text {
+            font-size: 1.125rem;
+        }
+        body.accessibility-high-contrast {
+            background: #000 !important;
+            color: #fff !important;
+            filter: contrast(1.2);
+        }
+        body.accessibility-high-contrast a,
+        body.accessibility-high-contrast button,
+        body.accessibility-high-contrast input,
+        body.accessibility-high-contrast select,
+        body.accessibility-high-contrast textarea {
+            color: #fff !important;
+            border-color: #fff !important;
+        }
+        body.accessibility-reader-mode {
+            background: #f8f4e8 !important;
+            color: #14213d !important;
+        }
+        body.accessibility-reader-mode .bg-white {
+            background: #fff8eb !important;
+        }
+        body.accessibility-magnifier {
+            zoom: 1.15;
+        }
+        .accessibility-panel-menu {
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 font-sans antialiased">
+
+    <header class="bg-gradient-to-b from-sky-100 to-white min-h-[90vh] flex flex-col justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-6 flex justify-between items-center">
+            <span class="text-2xl font-black text-sky-600">📖 LibKeep</span>
+            <a href="{% url 'catalog:user_home' %}" class="text-sm font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-4 py-2 rounded-xl transition">Enter Library &rarr;</a>
+        </div>
+
+        <div class="max-w-4xl mx-auto px-4 text-center py-16 space-y-8 my-auto">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-sky-200/60 text-sky-800 uppercase tracking-widest">Your Next Book Awaits</span>
+            <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-slate-950 leading-tight">
+                Discover a smarter way <br> to enjoy reading.
+            </h1>
+            <p class="text-slate-600 text-lg sm:text-xl max-w-xl mx-auto font-normal">
+                Browse trending releases, keep track of your personal checkout timelines, and explore community favorites.
+            </p>
+            <div class="pt-2 flex flex-col sm:flex-row justify-center gap-4">
+                <a href="{% url 'catalog:user_home' %}" class="bg-sky-600 text-white font-bold px-8 py-4 rounded-xl shadow-md hover:bg-sky-500 shadow-sky-200 transition text-base text-center">
+                    Open Discovery Home
+                </a>
+                <a href="{% url 'catalog:book_list' %}" class="bg-white text-slate-700 font-bold px-8 py-4 rounded-xl border border-slate-200 hover:bg-slate-50 transition text-base text-center">
+                    Search Full Catalog
+                </a>
+            </div>
+        </div>
+
+        <div class="w-full text-sky-50/50">
+            <svg class="w-full h-12 fill-current" viewBox="0 0 1440 48" preserveAspectRatio="none">
+                <path d="M0,48 C480,12 960,12 1440,48 Z"></path>
+            </svg>
+        </div>
+    </header>
+
+    <div id="accessibility-panel" class="accessibility-panel">
+        <button type="button" onclick="toggleAccessibilityPanel()" class="inline-flex items-center justify-center gap-2 rounded-full bg-slate-900/95 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 ring-1 ring-white/20 transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
+            🧏‍♀️ Accessibility
+        </button>
+        <div id="accessibility-panel-menu" class="accessibility-panel-menu hidden rounded-3xl border border-slate-200/70 bg-white/95 p-4 shadow-2xl shadow-slate-900/10">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-slate-900">Accessibility tools</h2>
+                <button type="button" onclick="toggleAccessibilityPanel()" class="text-slate-500 hover:text-slate-900">✕</button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <button type="button" onclick="toggleAccessibilityMode('large-text')" class="w-full rounded-2xl bg-sky-600 text-white px-3 py-2 text-left font-semibold transition hover:bg-sky-500">Large text</button>
+                <button type="button" onclick="toggleAccessibilityMode('high-contrast')" class="w-full rounded-2xl bg-slate-900 text-white px-3 py-2 text-left font-semibold transition hover:bg-slate-800">High contrast</button>
+                <button type="button" onclick="toggleAccessibilityMode('reader-mode')" class="w-full rounded-2xl bg-amber-500 text-slate-900 px-3 py-2 text-left font-semibold transition hover:bg-amber-400">Reader mode</button>
+                <button type="button" onclick="toggleAccessibilityMode('magnifier')" class="w-full rounded-2xl bg-slate-700 text-white px-3 py-2 text-left font-semibold transition hover:bg-slate-600">Screen magnifier</button>
+                <button type="button" onclick="readPageAloud()" class="w-full rounded-2xl bg-sky-100 text-slate-900 px-3 py-2 text-left font-semibold transition hover:bg-sky-200">Read page aloud</button>
+                <button type="button" onclick="speakCurrentPage()" class="w-full rounded-2xl bg-slate-100 text-slate-900 px-3 py-2 text-left font-semibold transition hover:bg-slate-200">Voice guidance</button>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                    Tip: select text and press the button again to read details aloud.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const activeAccessibilityModes = new Set();
+
+        function toggleAccessibilityPanel() {
+            document.getElementById('accessibility-panel-menu').classList.toggle('hidden');
+        }
+
+        function toggleAccessibilityMode(mode) {
+            const body = document.body;
+            const classMap = {
+                'large-text': 'accessibility-large-text',
+                'high-contrast': 'accessibility-high-contrast',
+                'reader-mode': 'accessibility-reader-mode',
+                'magnifier': 'accessibility-magnifier'
+            };
+            const className = classMap[mode];
+            if (!className) return;
+            if (body.classList.contains(className)) {
+                body.classList.remove(className);
+                activeAccessibilityModes.delete(mode);
+            } else {
+                body.classList.add(className);
+                activeAccessibilityModes.add(mode);
+            }
+            announceModeChange(mode, body.classList.contains(className));
+        }
+
+        function announceModeChange(mode, enabled) {
+            const names = {
+                'large-text': 'Large text',
+                'high-contrast': 'High contrast',
+                'reader-mode': 'Reader mode',
+                'magnifier': 'Screen magnifier'
+            };
+            const message = `${names[mode]} ${enabled ? 'enabled' : 'disabled'}.`;
+            if (window.speechSynthesis) speakText(message);
+        }
+
+        function readPageAloud() {
+            const selection = window.getSelection().toString().trim();
+            if (selection) {
+                speakText(selection);
+                return;
+            }
+            const content = [...document.querySelectorAll('h1, h2, h3, h4, p, li')]
+                .map(el => el.innerText.trim())
+                .filter(Boolean)
+                .slice(0, 40)
+                .join('. ');
+            speakText(content || 'No readable content found on this page.');
+        }
+
+        function speakCurrentPage() {
+            const pageTitle = document.title || 'Library system page';
+            const activeModes = [...activeAccessibilityModes].map(mode => mode.replace('-', ' ')).join(', ');
+            const message = `You are on ${pageTitle}. ${activeModes ? 'Active accessibility tools: ' + activeModes + '.' : 'No accessibility modes are active.'}`;
+            speakText(message);
+        }
+
+        function speakText(text) {
+            if (!window.speechSynthesis) {
+                alert('Text-to-speech is not supported by this browser.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        }
+    </script>
+
+</body>
+</html>
